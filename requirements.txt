@@ -1,0 +1,10 @@
+numpy
+pandas
+matplotlib
+scikit-learn
+xgboost
+statsmodels
+ISLP
+jinja2
+requests
+jupyter

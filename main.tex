@@ -1,0 +1,644 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{microtype}
+
+\geometry{margin=2.2cm}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{center}
+    {\Large \textbf{Classifier Evaluation}}\\[5pt]
+    {\large Telco Customer Churn Classification}\\[10pt]
+    Kostandin Ziu
+\end{center}
+
+\section{Introduction}
+
+The purpose of this project is to evaluate five
+different classifiers for predicting customer churn
+in a telecommunications company.
+
+The models used are Logistic Regression, SVM with
+an RBF kernel, Random Forest, XGBoost and
+Multilayer Perceptron (MLP).
+
+Their results were compared with each other and
+with the results presented in the paper by
+Zerine et al. (2026).
+
+Special attention was given to the F1 Score,
+since the dataset does not contain an equal number
+of customers who leave and customers who stay.
+
+\section{Methodology}
+
+\subsection{Dataset and Preprocessing}
+
+The IBM Telco Customer Churn dataset was used.
+It contains 7,043 customers. The target variable
+is Churn. The value Yes represents customers
+who left the company.
+
+First, the customerID column was removed because
+it does not provide useful information for
+prediction. The TotalCharges column was converted
+to a numeric format. Empty values were replaced
+with zero.
+
+Categorical variables were converted into numerical
+ones using One-Hot Encoding, with the first
+category dropped to avoid unnecessary columns.
+
+The dataset was then split into training and
+test sets, with a ratio of 75\% and 25\%,
+respectively. A stratified split was used to
+maintain approximately the same class distribution
+in both sets. The random seed was set to 42.
+
+\subsection{Training and Hyperparameter Tuning}
+
+A hyperparameter search was performed for each
+classifier using Grid Search and 5-fold Cross
+Validation. Accuracy was used as the scoring
+metric during the search.
+
+StandardScaler was used for Logistic Regression,
+SVM and MLP. No scaling was applied to Random
+Forest and XGBoost.
+
+Class weights were used for Logistic Regression,
+SVM and Random Forest. XGBoost used
+scale\_pos\_weight to deal with class imbalance.
+MLP did not use class weights.
+
+\subsection{Decision Threshold}
+
+Initially, the models were evaluated using the
+default threshold of 0.5. Different thresholds,
+from 0.01 to 0.99, were then tested.
+
+For each model, out-of-fold probability predictions
+were generated on the training set using 5-fold
+Cross Validation. The threshold that produced
+the highest F1 Score was selected.
+
+The final thresholds were:
+
+\begin{itemize}
+    \item Logistic Regression: 0.55
+    \item SVM (RBF): 0.27
+    \item Random Forest: 0.43
+    \item XGBoost: 0.31
+    \item MLP: 0.23
+\end{itemize}
+
+The maximum cross-validated F1 Scores were:
+
+\begin{itemize}
+    \item Logistic Regression: 0.6346
+    \item SVM (RBF): 0.6267
+    \item Random Forest: 0.6119
+    \item XGBoost: 0.6068
+    \item MLP: 0.5939
+\end{itemize}
+
+Changing the threshold affects the predictions
+and the metrics that depend on them, such as
+Precision, Recall and F1 Score.
+
+On the other hand, ROC-AUC and PR-AUC are
+calculated from the model probabilities.
+Therefore, they do not change when a different
+decision threshold is selected.
+
+\section{Results}
+
+\subsection{Classifier Comparison}
+
+The following table presents the results on the
+test set, using the optimal thresholds found in
+the previous step.
+
+\begin{table}[H]
+\centering
+\caption{Results of the five classifiers on the test set}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Model} &
+\textbf{Accuracy} &
+\textbf{Precision} &
+\textbf{Recall} &
+\textbf{F1} &
+\textbf{ROC-AUC} &
+\textbf{PR-AUC} &
+\textbf{Specificity} &
+\textbf{MCC} &
+\textbf{Brier} \\
+\midrule
+Logistic Regression & 0.761 & 0.535 & 0.758 & 0.627 & 0.846 & 0.636 & 0.762 & 0.474 & 0.166 \\
+SVM (RBF)           & 0.752 & 0.523 & 0.745 & 0.615 & 0.822 & 0.586 & 0.755 & 0.455 & 0.144 \\
+Random Forest       & 0.764 & 0.542 & 0.717 & 0.618 & 0.824 & 0.601 & 0.781 & 0.461 & 0.153 \\
+XGBoost             & 0.725 & 0.489 & 0.792 & 0.605 & 0.820 & 0.608 & 0.701 & 0.440 & 0.163 \\
+MLP                 & 0.731 & 0.496 & 0.775 & 0.605 & 0.821 & 0.587 & 0.716 & 0.440 & 0.153 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+Logistic Regression achieved the highest F1 Score,
+with a value of 0.627. It also had the best
+ROC-AUC (0.846) and PR-AUC (0.636).
+
+Random Forest achieved the highest Accuracy
+(0.764) and Precision (0.542). However, its
+F1 Score was slightly lower than that of
+Logistic Regression.
+
+XGBoost achieved the highest Recall (0.792).
+This means that it identified the largest
+percentage of customers who actually left
+the company. However, it also had the lowest
+Accuracy and Precision.
+
+The MLP achieved an F1 Score of 0.6048,
+slightly higher than XGBoost (0.6046).
+The difference is very small.
+
+The Majority-Class Baseline achieved an F1 Score
+of 0.000. This is expected because it predicts
+every customer as a non-churner. It therefore
+fails to identify any customer who leaves.
+
+Overall, Logistic Regression performed best
+when considering the F1 Score and the two
+AUC metrics.
+
+\subsection{ROC and Precision-Recall Curves}
+
+ROC and Precision-Recall curves are used to
+evaluate how well the models separate the two
+classes at different thresholds.
+
+Logistic Regression achieved the best results
+in both AUC metrics. It achieved a ROC-AUC
+of 0.846 and a PR-AUC of 0.636.
+
+This indicates that Logistic Regression can
+distinguish between the two classes better
+than the other models.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{results/roc_pr_curves.png}
+\caption{ROC and Precision-Recall curves of the classifiers}
+\end{figure}
+
+\subsection{Effect of the Decision Threshold}
+
+The following graph shows how the F1 Score
+changes for different decision thresholds.
+
+Logistic Regression achieved the highest
+cross-validated F1 Score (0.6346), with a
+threshold of 0.55. SVM followed with an
+F1 Score of 0.6267 and a threshold of 0.27.
+
+We can see that the choice of threshold has
+an important effect on performance. A lower
+threshold usually leads to more positive
+predictions. This can increase Recall, but
+it may also decrease Precision.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{results/threshold_tuning.png}
+\caption{F1 Score at different decision thresholds}
+\end{figure}
+
+\subsection{Feature Importance}
+
+Permutation Importance was used to examine
+the importance of the features in each model.
+
+For Logistic Regression, the most important
+feature was tenure, which represents how long
+a customer has stayed with the company.
+MonthlyCharges and InternetService\_Fiber optic
+also had high importance.
+
+For Random Forest, tenure was again the most
+important feature. For SVM, Contract\_One year
+was the most important one.
+
+For MLP, the most important features were
+TotalCharges, InternetService\_Fiber optic
+and MonthlyCharges.
+
+In general, we can see that customer tenure
+and charges play an important role in predicting
+customer churn. However, the importance of each
+feature changes depending on the model.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{results/permutation_importances.png}
+\caption{Permutation Importance for the five classifiers}
+\end{figure}
+
+\section{Comparison with the Paper}
+
+The results were compared with those presented
+in Table 3 of the paper by Zerine et al. (2026).
+
+The following tables show our results next to
+the values reported in the paper. The paper's
+values are the ones included in the notebook.
+
+\begin{table}[H]
+\centering
+\caption{Comparison of Accuracy, Precision and Recall}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} &
+\multicolumn{2}{c}{\textbf{Accuracy}} &
+\multicolumn{2}{c}{\textbf{Precision}} &
+\multicolumn{2}{c}{\textbf{Recall}} \\
+\cmidrule(lr){2-3}
+\cmidrule(lr){4-5}
+\cmidrule(lr){6-7}
+& Our & Paper & Our & Paper & Our & Paper \\
+\midrule
+Logistic Regression & 0.761 & 0.860 & 0.535 & 0.720 & 0.758 & 0.580 \\
+SVM (RBF)           & 0.752 & 0.840 & 0.523 & 0.670 & 0.745 & 0.520 \\
+Random Forest       & 0.764 & 0.870 & 0.542 & 0.740 & 0.717 & 0.600 \\
+XGBoost             & 0.725 & 0.890 & 0.489 & 0.760 & 0.792 & 0.640 \\
+MLP                 & 0.731 & 0.920 & 0.496 & 0.880 & 0.775 & 0.820 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Comparison of F1 Score and AUC metrics}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} &
+\multicolumn{2}{c}{\textbf{F1 Score}} &
+\multicolumn{2}{c}{\textbf{ROC-AUC}} &
+\multicolumn{2}{c}{\textbf{PR-AUC}} \\
+\cmidrule(lr){2-3}
+\cmidrule(lr){4-5}
+\cmidrule(lr){6-7}
+& Our & Paper & Our & Paper & Our & Paper \\
+\midrule
+Logistic Regression & 0.627 & 0.640 & 0.846 & 0.880 & 0.636 & 0.690 \\
+SVM (RBF)           & 0.615 & 0.590 & 0.822 & 0.860 & 0.586 & 0.650 \\
+Random Forest       & 0.618 & 0.660 & 0.824 & 0.890 & 0.601 & 0.710 \\
+XGBoost             & 0.605 & 0.690 & 0.820 & 0.910 & 0.608 & 0.740 \\
+MLP                 & 0.605 & 0.850 & 0.821 & 0.950 & 0.587 & 0.820 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+There are clear differences between our results
+and those reported in the paper.
+
+First, the paper reports higher Accuracy and
+Precision for all five models. The differences
+are quite large, especially for XGBoost and MLP.
+
+For Recall, the situation is different.
+Our models achieved higher Recall in four
+out of five cases. The only exception is MLP,
+where the paper reports 0.82 compared to
+our 0.775.
+
+The F1 Score results are also interesting.
+Logistic Regression achieved a similar result
+in both experiments (0.627 compared to 0.640).
+Our SVM actually performed better than the
+one reported in the paper (0.615 compared
+to 0.590).
+
+However, Random Forest, XGBoost and MLP
+had lower F1 Scores in our experiment.
+
+The biggest difference appears in MLP.
+The paper reports an F1 Score of 0.85,
+while our result is approximately 0.605.
+
+Another important observation is that the
+paper reports higher ROC-AUC and PR-AUC
+for every model. This means that the models
+in the paper achieved better class separation
+and precision-recall performance overall.
+
+These differences may have several explanations.
+First, the datasets are not exactly the same.
+The paper reports 8,093 customers, while our
+dataset contains 7,043.
+
+There may also be differences in preprocessing,
+hyperparameter tuning, class weights and
+data splitting.
+
+Another possible reason is the evaluation
+procedure. In our experiment, the decision
+threshold was selected to maximize the F1 Score
+using out-of-fold predictions on the training set.
+
+It is important to remember that changing
+the decision threshold affects metrics such
+as Precision, Recall and F1 Score. However,
+it does not change ROC-AUC or PR-AUC.
+
+Therefore, the different thresholds cannot
+explain the differences in the AUC metrics.
+
+The available information is not enough to
+fully explain these differences, especially
+in MLP. More details about the paper's
+experimental setup would be needed.
+
+\subsection{Checking the Paper's Reported Results}
+
+The MLP values reported in the paper were
+also examined. The paper gives an Accuracy
+of 0.92, Precision of 0.88 and Recall of 0.82.
+
+These values are mathematically compatible
+with a churn rate of approximately 28\%.
+Using the reported Precision and Recall,
+the resulting Accuracy would be approximately
+0.918, which is close to 0.92.
+
+Therefore, we cannot consider the reported
+Accuracy mathematically impossible based
+on these three metrics.
+
+However, another point needs checking.
+The paper reports a confusion matrix containing
+704 customers. If 5-fold Cross Validation was
+used on 8,093 customers, a typical test fold
+would contain approximately 1,619 customers.
+
+This difference raises questions about how
+the specific confusion matrix was created.
+It does not prove by itself that the paper's
+results are incorrect, but it needs a better
+explanation.
+
+\section{Questions Asked to Ollama}
+
+A local Qwen model was used through Ollama.
+The notebook's ask() function uses
+qwen2.5:7b as its default model. The function
+also allows the model to be changed to
+qwen3.5:9b.
+
+Four initial questions were asked about the
+comparison with the paper and the results
+of the classifiers.
+
+In addition, five questions of my own were
+submitted:
+
+\begin{enumerate}
+    \item Why might neural networks struggle to
+    outperform tree-based models on tabular data?
+
+    \item Would a telecommunications company
+    prefer higher Precision or higher Recall
+    when trying to reduce customer churn?
+
+    \item How does changing the decision
+    threshold affect ROC-AUC and PR-AUC?
+
+    \item How many customers should normally
+    be included in a test fold when using
+    5-fold Cross Validation on 8,093 customers?
+
+    \item Based on the differences found,
+    would you trust the results of the paper?
+\end{enumerate}
+
+The answers provided some useful explanations.
+
+For example, Ollama explained why Logistic
+Regression can perform well on tabular data.
+Its simple structure and regularization can
+help it avoid overfitting.
+
+It also explained why Recall can be more
+important than Precision for a telecommunications
+company. If losing a customer is expensive,
+it may be better to identify more customers
+who are likely to leave, even if some of
+the predictions are incorrect.
+
+However, an important problem was identified
+in the initial context given to Ollama.
+
+The context contained different results from
+those in the actual notebook. It described
+a supposed nested cross-validation experiment,
+with the following mean F1 Scores:
+
+\begin{itemize}
+    \item XGBoost: 0.633
+    \item Random Forest: 0.632
+    \item Logistic Regression: 0.629
+    \item SVM: 0.627
+    \item MLP: 0.625
+\end{itemize}
+
+These values do not appear in our actual
+results. In our experiment, Logistic Regression
+is the best model, with an F1 Score of 0.6271.
+
+As a result, Ollama's first answer incorrectly
+identified XGBoost as the best model. It also
+used hypothetical confusion matrices instead
+of the actual results.
+
+In another answer, it described the MLP as
+having a mean F1 Score of 0.625, which again
+came from the incorrect initial context.
+
+This shows that an LLM can provide convincing
+answers even when the information it receives
+is wrong. Its answers must always be checked
+against the actual results.
+
+\section{Manual Check Using a Confusion Matrix}
+
+To check whether the metrics were calculated
+correctly, we use the confusion matrix of
+Logistic Regression with a threshold of 0.55.
+
+\[
+\begin{array}{c|cc}
+ & \text{Predicted 0} & \text{Predicted 1} \\
+\hline
+\text{Actual 0} & 986 & 308 \\
+\text{Actual 1} & 113 & 354
+\end{array}
+\]
+
+Therefore, we have:
+
+\begin{itemize}
+    \item TN = 986
+    \item FP = 308
+    \item FN = 113
+    \item TP = 354
+\end{itemize}
+
+Accuracy is calculated as:
+
+\[
+Accuracy = \frac{TP+TN}{TP+TN+FP+FN}
+\]
+
+\[
+Accuracy = \frac{354+986}{1761}
+= 0.7609
+\]
+
+Precision is:
+
+\[
+Precision = \frac{TP}{TP+FP}
+= \frac{354}{354+308}
+= 0.5347
+\]
+
+Recall is:
+
+\[
+Recall = \frac{TP}{TP+FN}
+= \frac{354}{354+113}
+= 0.7580
+\]
+
+Finally, the F1 Score is:
+
+\[
+F1 = 2 \cdot
+\frac{Precision \cdot Recall}
+{Precision+Recall}
+\]
+
+\[
+F1 = 2 \cdot
+\frac{0.5347 \cdot 0.7580}
+{0.5347+0.7580}
+= 0.6271
+\]
+
+All four values agree with the results table
+of the notebook. Therefore, the calculations
+are confirmed.
+
+\section{Statistical Test and Final Evaluation}
+
+McNemar's Test was used to compare Logistic
+Regression with the other models, using a
+significance level of 0.05.
+
+The results were:
+
+\begin{itemize}
+    \item SVM: p-value = 0.1594
+    \item Random Forest: p-value = 0.7288
+    \item XGBoost: p-value = 0.000015
+    \item MLP: p-value = 0.000693
+\end{itemize}
+
+Logistic Regression did not show a statistically
+significant difference compared with SVM and
+Random Forest.
+
+On the other hand, its difference from XGBoost
+and MLP was statistically significant.
+
+This test compares the correctness of the
+predictions made by two models. It does not
+directly test whether their F1 Scores are
+significantly different.
+
+Therefore, although Logistic Regression
+achieved the highest F1 Score, we cannot say
+that it is significantly better than every
+other classifier.
+
+\section{Conclusions}
+
+Based on our experiment, Logistic Regression
+was the best overall model. It achieved the
+highest F1 Score, ROC-AUC and PR-AUC.
+
+However, Random Forest had the highest Accuracy
+and Precision, while XGBoost achieved the
+highest Recall. Therefore, the choice of model
+also depends on what we want to achieve.
+
+The comparison with the paper showed important
+differences. The paper reported higher Accuracy,
+Precision, ROC-AUC and PR-AUC for all five
+models. However, our models achieved higher
+Recall in four out of five cases.
+
+The biggest difference appeared in MLP,
+where the paper reported an F1 Score of 0.85,
+while our result was 0.605. On the other hand,
+our SVM achieved a slightly better F1 Score
+than the one reported in the paper.
+
+There is not enough information to fully explain
+these differences. The different dataset sizes,
+preprocessing methods and evaluation procedures
+may have played a role.
+
+Using Ollama helped with the interpretation
+of the results and the understanding of some
+concepts. However, it also provided answers
+based on incorrect initial context. This showed
+that its answers must always be checked against
+the actual results.
+
+Finally, our experiment has some limitations.
+Only one train-test split was used.
+Hyperparameter tuning was performed using
+Accuracy, while the decision threshold was
+selected using the F1 Score.
+
+Also, full nested cross-validation was not used.
+The hyperparameters were selected using the
+training set before generating the out-of-fold
+predictions for threshold selection.
+
+Therefore, the results are useful for comparing
+the five classifiers under our experimental
+setup. However, they should not be considered
+absolute proof that one model will always
+perform better than the others.
+
+\end{document}

@@ -1,0 +1,13 @@
+CONCLUSION SUMMARY
+------------------------------------------------------------
+1. Best Model: The best performing model (based on optimized F1 Score) is 'Logistic Regression' with an F1 of 0.6271.
+2. Baseline Comparison: It successfully beats the Majority-Class Baseline (F1 = 0.0000).
+
+3. Statistical Significance (McNemar's Test vs Logistic Regression):
+   - vs SVM (RBF): p-value = 1.5941e-01 (Not Significant)
+   - vs Random Forest: p-value = 7.2883e-01 (Not Significant)
+   - vs XGBoost: p-value = 1.4893e-05 (Significant)
+   - vs MLP: p-value = 6.9266e-04 (Significant)
+
+4. Final Verdict:
+   Logistic Regression is the top model by F1 score, but it is NOT statistically significantly better than all other classifiers (some p >= 0.05).
